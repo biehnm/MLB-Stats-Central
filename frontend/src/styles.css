@@ -236,3 +236,9 @@ nav a[aria-current='page'] {
     padding: 12px;
     margin: 0;
 }
+
+.better-stat {
+    background-color: #dcfce7;
+    color: #166534;
+    font-weight: bold;
+}

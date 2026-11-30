@@ -118,13 +118,36 @@ export default function ComparePage() {
                         </thead>
 
                         <tbody>
-                        {statistics.map(stat => (
-                            <tr key={stat.key}>
-                                <td>{stat.label}</td>
-                                <td>{comparison.first[stat.key] ?? 'N/A'}</td>
-                                <td>{comparison.second[stat.key] ?? 'N/A'}</td>
-                            </tr>
-                        ))}
+                        {statistics.map(stat => {
+                            const firstValue = comparison.first[stat.key];
+                            const secondValue = comparison.second[stat.key];
+
+                            const first = Number(firstValue);
+                            const second = Number(secondValue);
+
+                            const valid = firstValue != null && secondValue != null;
+                            const lowerIsBetter = stat.key === 'strikeouts';
+
+                            const firstWins = valid &&
+                                (lowerIsBetter ? first < second : first > second);
+
+                            const secondWins = valid &&
+                                (lowerIsBetter ? second < first : second > first);
+
+                            return (
+                                <tr key={stat.key}>
+                                    <td>{stat.label}</td>
+
+                                    <td className={firstWins ? 'better-stat' : ''}>
+                                        {firstValue ?? 'N/A'}
+                                    </td>
+
+                                    <td className={secondWins ? 'better-stat' : ''}>
+                                        {secondValue ?? 'N/A'}
+                                    </td>
+                                </tr>
+                            );
+                        })}
                         </tbody>
                     </table>
                 </div>
