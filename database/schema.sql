@@ -6,7 +6,8 @@ CREATE TABLE IF NOT EXISTS Stadium (
     stadium_id INT AUTO_INCREMENT PRIMARY KEY,
     stadium_name VARCHAR(150) NOT NULL,
     city VARCHAR(100) NOT NULL,
-    state VARCHAR(50) NOT NULL
+    state VARCHAR(50) NOT NULL,
+    mlb_venue_id INT UNIQUE
     ) ENGINE=InnoDB;
 
 -- 2. Teams
@@ -14,7 +15,8 @@ CREATE TABLE IF NOT EXISTS Team (
     team_id INT AUTO_INCREMENT PRIMARY KEY,
     team_name VARCHAR(100) NOT NULL,
     city VARCHAR(100) NOT NULL,
-    abbreviation VARCHAR(3) NOT NULL UNIQUE
+    abbreviation VARCHAR(3) NOT NULL UNIQUE,
+    mlb_team_id INT UNIQUE
     ) ENGINE=InnoDB;
 
 -- 3. Players
@@ -25,6 +27,7 @@ CREATE TABLE IF NOT EXISTS Player (
     position ENUM('C', '1B', '2B', '3B', 'SS', 'LF', 'CF', 'RF', 'DH', 'SP', 'RP'),
     jersey_number TINYINT UNSIGNED,
     team_id INT,
+    mlb_player_id INT UNIQUE,
 
     CONSTRAINT fk_player_team
     FOREIGN KEY (team_id)
@@ -47,6 +50,7 @@ CREATE TABLE IF NOT EXISTS Game (
     home_score TINYINT UNSIGNED DEFAULT NULL,
     away_score TINYINT UNSIGNED DEFAULT NULL,
     game_status ENUM('Scheduled', 'In_Progress', 'Final', 'Postponed') NOT NULL DEFAULT 'Scheduled',
+    mlb_game_id INT UNIQUE,
 
     CONSTRAINT fk_game_home_team
     FOREIGN KEY (home_team_id)
