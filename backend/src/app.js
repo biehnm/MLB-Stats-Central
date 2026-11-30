@@ -8,7 +8,7 @@ export function createApp(repositories) {
   const app = express();
 
   app.use('/api', createApiRouter(repositories));
-  app.get(['/', '/index.html', '/teams.html', '/games.html'], (_req, res) => {
+  app.get(['/', '/index.html', '/teams.html', '/games.html', '/compare.html'], (_req, res) => {
     res.sendFile('index.html', { root: frontendDir });
   });
   app.use(express.static(frontendDir, { index: false }));

@@ -32,7 +32,43 @@ function createRepository(db, select, idColumn) {
 
 export function createRepositories(db) {
   return {
-    players: createRepository(db, playerSelect, 'player_id'),
+    players: {
+      ...createRepository(db, playerSelect, 'player_id'),
+
+      async findStatsById(id) {
+        const [[row]] = await db.execute(`
+          SELECT
+            p.player_id AS playerId,
+            p.first_name AS firstName,
+            p.last_name AS lastName,
+            COUNT(s.game_id) AS gamesRecorded,
+            COALESCE(SUM(s.at_bats), 0) AS atBats,
+            COALESCE(SUM(s.hits), 0) AS hits,
+            COALESCE(SUM(s.home_runs), 0) AS homeRuns,
+            COALESCE(SUM(s.runs_batted_in), 0) AS rbis,
+            COALESCE(SUM(s.runs_scored), 0) AS runs,
+            COALESCE(SUM(s.strikeouts), 0) AS strikeouts,
+            COALESCE(SUM(s.walks), 0) AS walks,
+            ROUND(
+              SUM(s.hits) / NULLIF(SUM(s.at_bats), 0),
+              3
+            ) AS battingAverage
+          FROM Player p
+          LEFT JOIN (
+            SELECT pgs.*
+            FROM PlayerGameStats pgs
+            JOIN Game g ON pgs.game_id = g.game_id
+            WHERE g.season_year = 2026
+              AND g.game_status = 'Final'
+          ) s ON p.player_id = s.player_id
+          WHERE p.player_id = ?
+          GROUP BY p.player_id, p.first_name, p.last_name
+        `, [id]);
+
+        return row;
+      },
+    },
+
     teams: createRepository(db, teamSelect, 'team_id'),
     games: createRepository(db, gameSelect, 'game_id'),
   };

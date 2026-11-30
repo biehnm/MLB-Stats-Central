@@ -1,7 +1,8 @@
 const links = [
-  { path: '/', label: 'Players' },
-  { path: '/teams.html', label: 'Teams' },
-  { path: '/games.html', label: 'Games' },
+    { path: '/', label: 'Players' },
+    { path: '/teams.html', label: 'Teams' },
+    { path: '/games.html', label: 'Games' },
+    { path: '/compare.html', label: 'Compare' },
 ];
 
 export default function Header({ activePath }) {

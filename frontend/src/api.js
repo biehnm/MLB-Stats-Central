@@ -19,3 +19,15 @@ async function getCollectionWithTeams(resource, signal) {
 
 export const getPlayersWithTeams = signal => getCollectionWithTeams('players', signal);
 export const getGamesWithTeams = signal => getCollectionWithTeams('games', signal);
+
+export async function getPlayerStats(id, signal) {
+  const response = await fetch(
+      `/api/players/${id}/stats`, { signal }
+  );
+
+  if (!response.ok) {
+    throw new Error('Failed to retrieve player statistics.');
+  }
+
+  return response.json();
+}
