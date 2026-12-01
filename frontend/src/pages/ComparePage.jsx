@@ -48,9 +48,11 @@ export default function ComparePage() {
     }
 
     return (
-        <section className="results-section">
-            <h2>Compare Players</h2>
-            <p>Compare player statistics from the 2026 MLB season.</p>
+        <section className="results-section" aria-labelledby="compare-title">
+            <div className="results-heading">
+                <h1 id="compare-title">Compare Players</h1>
+            </div>
+            <p className="section-description">Compare player statistics from the 2026 MLB season.</p>
 
             {status === 'loading' && <p>Loading players...</p>}
 
@@ -86,6 +88,8 @@ export default function ComparePage() {
                 />
 
                 <button
+                    type="button"
+                    className="primary-button"
                     onClick={comparePlayers}
                     disabled={
                         !playerOne ||
@@ -101,7 +105,7 @@ export default function ComparePage() {
             {error && <p className="error-message">{error}</p>}
 
             {comparison && (
-                <div className="table-container">
+                <div className="table-container" role="region" aria-label="Player comparison results" tabIndex={0}>
                     <table>
                         <thead>
                         <tr>
@@ -136,7 +140,7 @@ export default function ComparePage() {
 
                             return (
                                 <tr key={stat.key}>
-                                    <td>{stat.label}</td>
+                                    <th scope="row">{stat.label}</th>
 
                                     <td className={firstWins ? 'better-stat' : ''}>
                                         {firstValue ?? 'N/A'}

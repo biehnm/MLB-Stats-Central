@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "node --watch --env-file-if-exists=.env src/server.js",
-    "start": "node --env-file-if-exists=.env src/server.js"
+    "start": "node --env-file-if-exists=.env src/server.js",
+    "db:migrate:league": "node --env-file-if-exists=.env src/migrateLeague.js"
   },
   "dependencies": {
     "bcrypt": "^6.0.0",

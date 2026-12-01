@@ -5,7 +5,7 @@ import useRequest from '../hooks/useRequest.js';
 
 export default function TeamsPage() {
   const { status, data: teams = [] } = useRequest(getTeams);
-  const count = { loading: 'Loading teams...', success: `Total Teams: ${teams.length}` }[status];
+  const count = { loading: 'Loading teams...', success: `${teams.length} ${teams.length === 1 ? 'team' : 'teams'}` }[status];
 
   return (
     <ResultsSection

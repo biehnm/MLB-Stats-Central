@@ -8,7 +8,7 @@ import ResultsSection from '../components/ResultsSection.jsx';
 import TeamFilter from '../components/TeamFilter.jsx';
 import useRequest from '../hooks/useRequest.js';
 
-const columns = ['Player ID', 'Name', 'Position', 'Jersey #', 'Team'];
+const columns = ['Name', 'Team', 'Position', 'Jersey #', 'Player ID'];
 const loading = 'Loading players...';
 
 export default function PlayersPage() {
@@ -67,7 +67,7 @@ export default function PlayersPage() {
         <FilterBar onClear={clearFilters} canClear={Boolean(name || team || position)}>
           <label className="filter-field">
             Search by name
-            <input type="search" value={name} onChange={event => setName(event.target.value)} />
+            <input type="search" placeholder="e.g. Aaron Judge" value={name} onChange={event => setName(event.target.value)} />
           </label>
           <TeamFilter teams={teams} value={team} onChange={changeTeam} />
           <FilterSelect
@@ -80,7 +80,7 @@ export default function PlayersPage() {
         </FilterBar>
       )}
     >
-      <DataTable columns={columns} bodyId="players-table" message={message}>
+      <DataTable columns={columns} bodyId="players-table" label="Player roster results" message={message}>
         {matches.map(player => (
           <PlayerRow
             key={player.playerId}

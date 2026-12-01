@@ -11,7 +11,7 @@ export function createApp(repositories, sessionMiddleware) {
   app.use(sessionMiddleware);
 
   app.use('/api', createApiRouter(repositories));
-  app.get(['/', '/index.html', '/teams.html', '/games.html', '/compare.html', '/login.html', '/register.html'], (_req, res) => {
+  app.get(['/', '/index.html', '/teams.html', '/games.html', '/compare.html', '/my-league.html', '/login.html', '/register.html'], (_req, res) => {
     res.sendFile('index.html', { root: frontendDir });
   });
   app.use(express.static(frontendDir, { index: false }));

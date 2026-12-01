@@ -138,6 +138,7 @@ export default function GamesPage() {
         <DataTable
             columns={displayedColumns}
             bodyId="games-table"
+            label="Game schedule results"
             message={message}
         >
           {matches.map(game => (

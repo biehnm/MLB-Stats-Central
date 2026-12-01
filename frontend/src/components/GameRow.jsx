@@ -14,7 +14,7 @@ export default function GameRow({ game, teamNames, showRecord }) {
 
     return (
         <tr>
-            <td>{game.gameId}</td>
+            <td className="secondary-cell">{game.gameId}</td>
 
             <td>
                 <time dateTime={game.gameDate}>
@@ -24,8 +24,8 @@ export default function GameRow({ game, teamNames, showRecord }) {
 
             <td>{teamNames.get(game.homeTeamId) ?? 'Unknown team'}</td>
             <td>{teamNames.get(game.awayTeamId) ?? 'Unknown team'}</td>
-            <td>{score}</td>
-            <td>{formatGameStatus(game.gameStatus)}</td>
+            <td className="game-score">{score}</td>
+            <td><span className="game-status">{formatGameStatus(game.gameStatus)}</span></td>
 
             {showRecord && (
                 <>

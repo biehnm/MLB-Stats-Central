@@ -1,6 +1,7 @@
 import cors from 'cors';
 import { Router } from 'express';
 import bcrypt from 'bcrypt';
+import { createLeagueRouter } from './leagueRoutes.js';
 
 function collectionRoutes(repository) {
   const router = Router();
@@ -28,7 +29,7 @@ function collectionRoutes(repository) {
   return router;
 }
 
-export function createApiRouter({ players, teams, games, users }) {
+export function createApiRouter({ players, teams, games, users, league }) {
   const router = Router();
   router.post('/auth/register', async (req, res) => {
     const { username, email, password } = req.body ?? {};
@@ -220,6 +221,7 @@ export function createApiRouter({ players, teams, games, users }) {
     res.json(stats);
   });
 
+  router.use('/league', createLeagueRouter(league));
   router.use('/players', cors({ methods: ['GET', 'HEAD'] }), collectionRoutes(players));
   router.use('/teams', collectionRoutes(teams));
   router.use('/games', collectionRoutes(games));

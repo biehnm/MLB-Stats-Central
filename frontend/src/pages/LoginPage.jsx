@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { loginUser } from '../api.js';
 
 export default function LoginPage() {
+    const fromLeague = new URLSearchParams(window.location.search).get('next') === 'league';
     const [username, setUsername] = useState('');
     const [password, setPassword] = useState('');
     const [error, setError] = useState('');
@@ -14,7 +15,7 @@ export default function LoginPage() {
 
         try {
             await loginUser(username, password);
-            window.location.href = '/';
+            window.location.href = fromLeague ? '/my-league.html' : '/';
         } catch (error) {
             setError(error.message);
         } finally {
@@ -24,7 +25,7 @@ export default function LoginPage() {
 
     return (
         <section className="results-section auth-section">
-            <h2>Log In</h2>
+            <h1>Log In</h1>
             <p>Log in to your MLB Stats Central account.</p>
 
             <form className="auth-form" onSubmit={handleLogin}>
@@ -61,7 +62,7 @@ export default function LoginPage() {
 
             <p className="auth-link">
                 Don't have an account?{' '}
-                <a href="/register.html">Register here</a>
+                <a href={fromLeague ? '/register.html?next=league' : '/register.html'}>Register here</a>
             </p>
         </section>
     );

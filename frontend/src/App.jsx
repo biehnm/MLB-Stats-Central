@@ -7,12 +7,14 @@ import TeamsPage from './pages/TeamsPage.jsx';
 import ComparePage from './pages/ComparePage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import RegisterPage from './pages/RegisterPage.jsx';
+import LeaguePage from './pages/LeaguePage.jsx';
 
 const pages = {
     '/': { Page: PlayersPage, title: 'MLB Stats Central' },
     '/teams.html': { Page: TeamsPage, title: 'MLB Stats Central - Teams' },
     '/games.html': { Page: GamesPage, title: 'MLB Stats Central - Games' },
     '/compare.html': { Page: ComparePage, title: 'MLB Stats Central - Compare' },
+    '/my-league.html': { Page: LeaguePage, title: 'MLB Stats Central - My League' },
     '/login.html': { Page: LoginPage, title: 'MLB Stats Central - Login' },
     '/register.html': { Page: RegisterPage, title: 'MLB Stats Central - Register' },
 };
@@ -29,7 +31,7 @@ export default function App() {
     return (
         <>
             <Header activePath={activePath} />
-            <main>
+            <main id="main-content" tabIndex={-1}>
                 <Page />
             </main>
             <Footer />

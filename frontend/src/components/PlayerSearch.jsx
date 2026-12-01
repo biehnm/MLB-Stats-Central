@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 
 export default function PlayerSearch({
                                          label,
@@ -9,6 +9,7 @@ export default function PlayerSearch({
                                      }) {
     const [search, setSearch] = useState('');
     const [isOpen, setIsOpen] = useState(false);
+    const inputRef = useRef(null);
 
     const selectedPlayer = players.find(
         player => String(player.playerId) === String(value)
@@ -23,14 +24,29 @@ export default function PlayerSearch({
     function selectPlayer(player) {
         onChange(String(player.playerId));
         setSearch('');
+        inputRef.current.focus();
         setIsOpen(false);
     }
 
     return (
-        <div className="filter-field player-search">
+        <div
+            className="filter-field player-search"
+            onBlur={event => {
+                if (!event.currentTarget.contains(event.relatedTarget)) {
+                    setIsOpen(false);
+                }
+            }}
+            onKeyDown={event => {
+                if (event.key === 'Escape' && isOpen) {
+                    inputRef.current.focus();
+                    setIsOpen(false);
+                }
+            }}
+        >
             <label>
                 {label}
                 <input
+                    ref={inputRef}
                     type="search"
                     placeholder="Search for a player..."
                     disabled={disabled}
@@ -44,17 +60,6 @@ export default function PlayerSearch({
                         setSearch(event.target.value);
                         onChange('');
                         setIsOpen(true);
-                    }}
-                    onBlur={event => {
-                        if (!event.currentTarget.parentElement.parentElement
-                            .contains(event.relatedTarget)) {
-                            setIsOpen(false);
-                        }
-                    }}
-                    onKeyDown={event => {
-                        if (event.key === 'Escape') {
-                            setIsOpen(false);
-                        }
                     }}
                 />
             </label>

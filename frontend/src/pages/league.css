@@ -1,0 +1,295 @@
+.league-tabs {
+    display: flex;
+    gap: 4px;
+    border-bottom: 1px solid var(--line);
+}
+
+.league-tabs button {
+    min-height: 44px;
+    padding: 7px 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: transparent;
+    color: var(--muted);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 650;
+    cursor: pointer;
+}
+
+.league-tabs button:hover,
+.league-tabs button[aria-pressed='true'] {
+    background: var(--subtle);
+    color: var(--navy);
+}
+
+.league-tabs button[aria-pressed='true'] {
+    border-bottom-color: var(--blue);
+}
+
+.league-tabs span {
+    margin-left: 4px;
+    color: var(--muted);
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.league-workspace {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(280px, 1fr);
+    gap: 24px;
+    align-items: start;
+    margin-top: 18px;
+}
+
+.league-list-heading {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 4px 16px;
+    margin-bottom: 10px;
+}
+
+.league-section h2,
+.league-form legend {
+    margin: 0;
+    color: var(--navy);
+    font-size: 1.125rem;
+    font-weight: 750;
+    letter-spacing: -0.015em;
+}
+
+.league-list-heading span,
+.league-note,
+.league-sign-in p,
+.league-row-content p,
+.league-empty {
+    color: var(--muted);
+    font-size: 0.875rem;
+}
+
+.league-note,
+.league-row-content p {
+    margin: 0;
+}
+
+.league-list {
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--line);
+    list-style: none;
+}
+
+.league-list > li {
+    border-bottom: 1px solid var(--line);
+}
+
+.league-list-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding-block: 12px;
+}
+
+.league-row-content {
+    flex: 1;
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+
+.league-abbreviation {
+    display: grid;
+    flex: 0 0 42px;
+    min-height: 38px;
+    place-items: center;
+    border-radius: 7px;
+    background: var(--tint);
+    color: var(--blue);
+    font-size: 0.8125rem;
+    font-weight: 750;
+}
+
+.league-row-content .league-score {
+    margin-top: 4px;
+    color: var(--ink);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.league-detail,
+.league-empty {
+    margin: 0 0 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: var(--subtle);
+    overflow-wrap: anywhere;
+}
+
+.league-detail ul {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.league-detail p {
+    margin: 0;
+}
+
+dl.league-detail {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 24px;
+}
+
+.league-detail dt {
+    color: var(--muted);
+    font-size: 0.8125rem;
+}
+
+.league-detail dd {
+    margin: 0;
+    font-weight: 650;
+}
+
+.league-create,
+.league-sign-in {
+    padding: 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--subtle);
+    scroll-margin-top: 16px;
+}
+
+.league-create > .league-note {
+    margin-block: 6px 12px;
+}
+
+.league-form fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.league-form legend {
+    margin-bottom: 12px;
+    padding: 0;
+}
+
+.league-fields,
+.league-field-pair {
+    display: grid;
+    gap: 10px;
+}
+
+.league-field-pair {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.league-form-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    margin-top: 12px;
+    font-size: 0.875rem;
+}
+
+.league-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding: 7px 11px;
+    border: 1px solid var(--control-border);
+    border-radius: 7px;
+    background: var(--surface);
+    color: var(--navy);
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 650;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.league-button:hover {
+    background: var(--tint);
+}
+
+.league-button.primary-button {
+    border-color: var(--blue);
+    background: var(--blue);
+    color: var(--surface);
+}
+
+.league-button.primary-button:hover {
+    border-color: var(--navy);
+    background: var(--navy);
+}
+
+.league-button:disabled {
+    border-color: var(--line);
+    background: var(--canvas);
+    color: var(--muted);
+    cursor: default;
+}
+
+.league-form .error-message {
+    margin: 10px 0 0;
+}
+
+.league-sign-in {
+    max-width: 550px;
+}
+
+.league-sign-in p {
+    margin: 5px 0 12px;
+}
+
+.league-sign-in .error-message {
+    color: #991b1b;
+}
+
+.league-notice {
+    margin: 10px 0 0;
+    color: #166534;
+    font-size: 0.875rem;
+    font-weight: 650;
+}
+
+.league-notice:empty {
+    margin: 0;
+}
+
+.league-form-link {
+    display: none;
+}
+
+@media (max-width: 720px) {
+    .league-workspace {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .league-form-link {
+        display: inline-block;
+        margin-top: 10px;
+        font-size: 0.875rem;
+        font-weight: 650;
+    }
+}
+
+@media (max-width: 380px) {
+    .league-tabs button {
+        padding-inline: 9px;
+    }
+
+    .league-list-row {
+        flex-wrap: wrap;
+    }
+
+    .league-field-pair {
+        grid-template-columns: 1fr;
+    }
+}

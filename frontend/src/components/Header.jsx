@@ -30,48 +30,57 @@ export default function Header({ activePath }) {
     }
 
     return (
-        <header>
-            <h1>MLB Stats Central</h1>
-            <p>2026 Season Tracker</p>
+        <header className="site-header">
+            <a className="skip-link" href="#main-content">Skip to content</a>
+            <div className="header-inner">
+                <div className="header-top">
+                    <a className="brand" href="/">
+                        <span className="brand-mark" aria-hidden="true" />
+                        <span>
+                            <span className="brand-name">MLB Stats Central</span>
+                            <span className="brand-season">2026 Season Tracker</span>
+                        </span>
+                    </a>
 
-            <nav className="main-nav" aria-label="Main navigation">
-                <div className="nav-links">
+                    <nav className="auth-nav" aria-label="Account">
+                        <a href="/my-league.html" aria-current={activePath === '/my-league.html' ? 'page' : undefined}>
+                            My League
+                        </a>
+                        {!loading && (
+                            user ? (
+                                <>
+                                    <span className="account-name">Welcome, {user.username}</span>
+                                    <button type="button" onClick={handleLogout} className="logout-button">
+                                        Log Out
+                                    </button>
+                                </>
+                            ) : (
+                                <>
+                                    <a href="/login.html" aria-current={activePath === '/login.html' ? 'page' : undefined}>
+                                        Log In
+                                    </a>
+                                    <a
+                                        className="register-link"
+                                        href="/register.html"
+                                        aria-current={activePath === '/register.html' ? 'page' : undefined}
+                                    >
+                                        Register
+                                    </a>
+                                </>
+                            )
+                        )}
+                    </nav>
+                </div>
+                {error && <p className="header-message" role="alert">{error}</p>}
+
+                <nav className="main-nav" aria-label="MLB season">
                     {links.map(({ path, label }) => (
-                        <a
-                            key={path}
-                            href={path}
-                            aria-current={path === activePath ? 'page' : undefined}
-                        >
+                        <a key={path} href={path} aria-current={path === activePath ? 'page' : undefined}>
                             {label}
                         </a>
                     ))}
-                </div>
-
-                <div className="auth-nav">
-                    {!loading && (
-                        user ? (
-                            <>
-                                <span>Welcome, {user.username}</span>
-
-                                <button
-                                    type="button"
-                                    onClick={handleLogout}
-                                    className="logout-button"
-                                >
-                                    Log Out
-                                </button>
-                            </>
-                        ) : (
-                            <>
-                                <a href="/login.html">Log In</a>
-                                <a href="/register.html">Register</a>
-                            </>
-                        )
-                    )}
-                </div>
-            </nav>
-
-            {error && <p role="alert">{error}</p>}
+                </nav>
+            </div>
         </header>
     );
 }

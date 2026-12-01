@@ -77,3 +77,33 @@ export function logoutUser() {
 export function getCurrentUser() {
   return authRequest('me');
 }
+
+async function leagueRequest(path, { method = 'GET', body, signal } = {}) {
+  const response = await fetch(`/api/league${path}`, {
+    method,
+    signal,
+    headers: body === undefined ? undefined : { 'Content-Type': 'application/json' },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (response.status === 204) return;
+  const data = await response.json();
+  if (!response.ok) {
+    const error = new Error(data.error || 'My League request failed.');
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+
+export async function getLeague(signal) {
+  try {
+    return await leagueRequest('', { signal });
+  } catch (error) {
+    if (error.status === 401) return null;
+    throw error;
+  }
+}
+
+export const createLeagueEntry = (collection, body) => leagueRequest(`/${collection}`, { method: 'POST', body });
+export const saveLeagueScore = (id, body) => leagueRequest(`/games/${id}/score`, { method: 'PATCH', body });
+export const recordLeagueView = (collection, id) => leagueRequest(`/${collection}/${id}/view`, { method: 'POST', body: {} });

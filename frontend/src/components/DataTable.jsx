@@ -1,6 +1,6 @@
-export default function DataTable({ columns, bodyId, message, children }) {
+export default function DataTable({ columns, bodyId, label, message, children }) {
   return (
-    <div className="table-container">
+    <div className="table-container data-table" role="region" aria-label={label} tabIndex={0}>
       <table>
         <thead>
           <tr>
@@ -8,7 +8,7 @@ export default function DataTable({ columns, bodyId, message, children }) {
           </tr>
         </thead>
         <tbody id={bodyId}>
-          {message ? <tr><td colSpan={columns.length}>{message}</td></tr> : children}
+          {message ? <tr><td className="table-message" colSpan={columns.length}>{message}</td></tr> : children}
         </tbody>
       </table>
     </div>

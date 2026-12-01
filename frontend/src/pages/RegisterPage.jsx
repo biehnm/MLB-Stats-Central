@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { registerUser } from '../api.js';
 
 export default function RegisterPage() {
+  const fromLeague = new URLSearchParams(window.location.search).get('next') === 'league';
   const [username, setUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,7 +23,7 @@ export default function RegisterPage() {
 
     try {
       await registerUser(username, email, password);
-      window.location.href = '/login.html?registered=true';
+      window.location.href = fromLeague ? '/login.html?registered=true&next=league' : '/login.html?registered=true';
     } catch (error) {
       setError(error.message);
     } finally {
@@ -32,7 +33,7 @@ export default function RegisterPage() {
 
   return (
       <section className="results-section auth-section">
-        <h2>Create Account</h2>
+        <h1>Create Account</h1>
         <p>Register for an MLB Stats Central account.</p>
 
         <form className="auth-form" onSubmit={handleRegister}>
@@ -95,7 +96,7 @@ export default function RegisterPage() {
 
         <p className="auth-link">
           Already have an account?{' '}
-          <a href="/login.html">Log in here</a>
+          <a href={fromLeague ? '/login.html?next=league' : '/login.html'}>Log in here</a>
         </p>
       </section>
   );

@@ -1,9 +1,13 @@
 export default function TeamCard({ team }) {
   return (
-    <div className="team-card">
-      <h3>{team.teamName}</h3>
-      <p className="team-abbreviation">{team.abbreviation}</p>
-      <p>{`City: ${team.city}`}</p>
+    <article className="team-card">
+      <div className="team-details">
+        <p className="team-abbreviation">{team.abbreviation}</p>
+        <div>
+          <h2>{team.teamName}</h2>
+          <p>{team.city}</p>
+        </div>
+      </div>
       <a
         className="roster-link"
         href={`/?team=${encodeURIComponent(team.teamId)}`}
@@ -11,6 +15,6 @@ export default function TeamCard({ team }) {
       >
         View roster
       </a>
-    </div>
+    </article>
   );
 }

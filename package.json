@@ -10,7 +10,8 @@
     "dev:frontend": "npm run dev --workspace frontend",
     "dev:backend": "npm run dev --workspace backend",
     "build": "npm run build --workspace frontend",
-    "start": "npm start --workspace backend"
+    "start": "npm start --workspace backend",
+    "db:migrate:league": "npm run db:migrate:league --workspace backend"
   },
 
   "overrides": {

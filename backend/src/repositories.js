@@ -1,3 +1,5 @@
+import { createLeagueRepository } from './leagueRepository.js';
+
 const playerSelect = `
   SELECT player_id AS playerId, first_name AS firstName, last_name AS lastName,
          position, jersey_number AS jerseyNumber, team_id AS teamId
@@ -89,6 +91,7 @@ function createRepository(db, select, idColumn) {
 
 export function createRepositories(db) {
   return {
+    league: createLeagueRepository(db),
     players: {
       ...createRepository(db, playerSelect, 'player_id'),
 
