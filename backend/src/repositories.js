@@ -16,6 +16,63 @@ const gameSelect = `
   FROM Game
 `;
 
+function createUserRepository(db) {
+  return {
+    async create(username, email, passwordHash) {
+      const [result] = await db.execute(`
+        INSERT INTO User (username, email, password_hash)
+        VALUES (?, ?, ?)
+      `, [username, email, passwordHash]);
+
+      return result.insertId;
+    },
+
+    async findByUsername(username) {
+      const [[row]] = await db.execute(`
+        SELECT
+          user_id AS userId,
+          username,
+          email,
+          password_hash AS passwordHash,
+          user_role AS userRole
+        FROM User
+        WHERE username = ?
+      `, [username]);
+
+      return row;
+    },
+
+    async findByEmail(email) {
+      const [[row]] = await db.execute(`
+        SELECT
+          user_id AS userId,
+          username,
+          email,
+          user_role AS userRole
+        FROM User
+        WHERE email = ?
+      `, [email]);
+
+      return row;
+    },
+
+    async findById(id) {
+      const [[row]] = await db.execute(`
+        SELECT
+          user_id AS userId,
+          username,
+          email,
+          user_role AS userRole,
+          created_at AS createdAt
+        FROM User
+        WHERE user_id = ?
+      `, [id]);
+
+      return row;
+    },
+  };
+}
+
 function createRepository(db, select, idColumn) {
   return {
     async findAll() {
@@ -71,5 +128,6 @@ export function createRepositories(db) {
 
     teams: createRepository(db, teamSelect, 'team_id'),
     games: createRepository(db, gameSelect, 'game_id'),
+    users: createUserRepository(db),
   };
 }

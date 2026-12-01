@@ -4,11 +4,14 @@ import { createApiRouter } from './routes.js';
 
 const frontendDir = fileURLToPath(new URL('../../frontend/dist/', import.meta.url));
 
-export function createApp(repositories) {
+export function createApp(repositories, sessionMiddleware) {
   const app = express();
 
+  app.use(express.json({ limit: '16kb' }));
+  app.use(sessionMiddleware);
+
   app.use('/api', createApiRouter(repositories));
-  app.get(['/', '/index.html', '/teams.html', '/games.html', '/compare.html'], (_req, res) => {
+  app.get(['/', '/index.html', '/teams.html', '/games.html', '/compare.html', '/login.html', '/register.html'], (_req, res) => {
     res.sendFile('index.html', { root: frontendDir });
   });
   app.use(express.static(frontendDir, { index: false }));
