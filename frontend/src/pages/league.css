@@ -235,6 +235,57 @@ dl.league-detail {
     cursor: default;
 }
 
+.league-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.league-delete-link:not(:disabled) {
+    border-color: transparent;
+    background: transparent;
+    color: #991b1b;
+}
+
+.league-delete-link:hover:not(:disabled) {
+    background: #fff1f1;
+}
+
+.league-delete-dialog {
+    width: min(460px, calc(100% - 32px));
+    max-height: calc(100% - 32px);
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    color: var(--ink);
+    overflow-wrap: anywhere;
+}
+
+.league-delete-dialog::backdrop {
+    background: rgb(23 43 77 / 50%);
+}
+
+.league-delete-dialog p {
+    margin-block: 8px 16px;
+    font-size: 0.875rem;
+}
+
+.league-delete-dialog .league-form-actions {
+    justify-content: flex-end;
+}
+
+.league-danger-button:not(:disabled) {
+    border-color: #991b1b;
+    background: #991b1b;
+    color: var(--surface);
+}
+
+.league-danger-button:hover:not(:disabled) {
+    border-color: #7f1616;
+    background: #7f1616;
+}
+
 .league-form .error-message {
     margin: 10px 0 0;
 }
@@ -291,5 +342,16 @@ dl.league-detail {
 
     .league-field-pair {
         grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 520px) {
+    .league-list-row:has(.league-row-actions) {
+        flex-wrap: wrap;
+    }
+
+    .league-row-actions {
+        flex-basis: 100%;
+        justify-content: flex-end;
     }
 }

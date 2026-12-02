@@ -16,7 +16,7 @@ export function createLeagueRouter(league) {
   router.use((req, res, next) => {
     res.set('Cache-Control', 'no-store');
     if (!req.session.userId) return res.status(401).json({ error: 'Log in to open My League.' });
-    if (req.method !== 'GET' && req.method !== 'HEAD' && !req.is('application/json')) {
+    if (['POST', 'PATCH'].includes(req.method) && !req.is('application/json')) {
       return res.status(415).json({ error: 'Send request data as JSON.' });
     }
     next();
@@ -98,6 +98,19 @@ export function createLeagueRouter(league) {
     }
     res.json({ gameId, homeScore, awayScore });
   });
+
+  function deleteEntry(remove, label) {
+    return async (req, res) => {
+      const id = Number(req.params.id);
+      if (!isId(id) || !(await remove(req.session.userId, id))) {
+        return res.status(404).json({ error: `${label} not found in your league.` });
+      }
+      res.sendStatus(204);
+    };
+  }
+
+  router.delete('/teams/:id', deleteEntry(league.deleteTeam, 'Team'));
+  router.delete('/players/:id', deleteEntry(league.deletePlayer, 'Player'));
 
   router.post('/teams/:id/view', async (req, res) => {
     const id = Number(req.params.id);

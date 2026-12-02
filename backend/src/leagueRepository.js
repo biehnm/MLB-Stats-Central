@@ -54,6 +54,22 @@ export function createLeagueRepository(db) {
       return result.affectedRows > 0;
     },
 
+    async deleteTeam(ownerId, teamId) {
+      const [result] = await db.execute(
+        'DELETE FROM LeagueTeam WHERE owner_id = ? AND team_id = ?',
+        [ownerId, teamId],
+      );
+      return result.affectedRows > 0;
+    },
+
+    async deletePlayer(ownerId, playerId) {
+      const [result] = await db.execute(
+        'DELETE FROM LeaguePlayer WHERE owner_id = ? AND player_id = ?',
+        [ownerId, playerId],
+      );
+      return result.affectedRows > 0;
+    },
+
     async recordTeamView(ownerId, teamId) {
       const [result] = await db.execute(
         'UPDATE LeagueTeam SET view_count = view_count + 1 WHERE owner_id = ? AND team_id = ?',

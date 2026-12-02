@@ -105,5 +105,6 @@ export async function getLeague(signal) {
 }
 
 export const createLeagueEntry = (collection, body) => leagueRequest(`/${collection}`, { method: 'POST', body });
+export const deleteLeagueEntry = (collection, id) => leagueRequest(`/${collection}/${id}`, { method: 'DELETE' });
 export const saveLeagueScore = (id, body) => leagueRequest(`/games/${id}/score`, { method: 'PATCH', body });
 export const recordLeagueView = (collection, id) => leagueRequest(`/${collection}/${id}/view`, { method: 'POST', body: {} });

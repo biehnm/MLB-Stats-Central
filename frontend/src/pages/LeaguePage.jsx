@@ -1,5 +1,6 @@
-import { useState } from 'react';
-import { createLeagueEntry, getLeague, recordLeagueView, saveLeagueScore } from '../api.js';
+import { useRef, useState } from 'react';
+import { createLeagueEntry, deleteLeagueEntry, getLeague, recordLeagueView, saveLeagueScore } from '../api.js';
+import LeagueDeleteDialog from '../components/LeagueDeleteDialog.jsx';
 import { CreateGameForm, CreatePlayerForm, CreateTeamForm, EditScoreForm } from '../components/LeagueForms.jsx';
 import useRequest from '../hooks/useRequest.js';
 import './league.css';
@@ -17,7 +18,7 @@ const teamOrder = (a, b) => b.views - a.views || a.teamName.localeCompare(b.team
 const playerOrder = (a, b) => b.views - a.views || playerName(a).localeCompare(playerName(b));
 const gameOrder = (a, b) => b.gameDate.localeCompare(a.gameDate) || b.gameId - a.gameId;
 
-function TeamList({ teams, players, selectedId, onInspect }) {
+function TeamList({ teams, players, selectedId, onInspect, onDelete, saving }) {
   if (!teams.length) return <p className="league-empty">Add your first team to start building a roster.</p>;
 
   return (
@@ -33,9 +34,20 @@ function TeamList({ teams, players, selectedId, onInspect }) {
                 <strong>{team.teamName}</strong>
                 <p>{team.city} · {roster.length} {roster.length === 1 ? 'player' : 'players'}</p>
               </div>
-              <button className="league-button" type="button" aria-expanded={expanded} onClick={() => onInspect(team.teamId)}>
-                {expanded ? 'Hide roster' : 'View roster'}
-              </button>
+              <div className="league-row-actions">
+                <button className="league-button" type="button" aria-expanded={expanded} onClick={() => onInspect(team.teamId)}>
+                  {expanded ? 'Hide roster' : 'View roster'}
+                </button>
+                <button
+                  className="league-button league-delete-link"
+                  type="button"
+                  aria-label={`Delete ${team.teamName}`}
+                  disabled={saving}
+                  onClick={() => onDelete({ id: team.teamId, name: team.teamName })}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
             {expanded && (
               <div className="league-detail">
@@ -51,23 +63,35 @@ function TeamList({ teams, players, selectedId, onInspect }) {
   );
 }
 
-function PlayerList({ players, teamNames, selectedId, onInspect }) {
+function PlayerList({ players, teamNames, selectedId, onInspect, onDelete, saving }) {
   if (!players.length) return <p className="league-empty">Players will appear here as you add them to teams.</p>;
 
   return (
     <ul className="league-list">
       {players.map(player => {
         const expanded = player.playerId === selectedId;
+        const name = playerName(player);
         return (
           <li key={player.playerId}>
             <div className="league-list-row">
               <div className="league-row-content">
-                <strong>{playerName(player)}</strong>
+                <strong>{name}</strong>
                 <p>{teamNames.get(player.teamId)}{player.position && ` · ${player.position}`}</p>
               </div>
-              <button className="league-button" type="button" aria-expanded={expanded} onClick={() => onInspect(player.playerId)}>
-                {expanded ? 'Hide details' : 'View details'}
-              </button>
+              <div className="league-row-actions">
+                <button className="league-button" type="button" aria-expanded={expanded} onClick={() => onInspect(player.playerId)}>
+                  {expanded ? 'Hide details' : 'View details'}
+                </button>
+                <button
+                  className="league-button league-delete-link"
+                  type="button"
+                  aria-label={`Delete ${name}`}
+                  disabled={saving}
+                  onClick={() => onDelete({ id: player.playerId, name })}
+                >
+                  Delete
+                </button>
+              </div>
             </div>
             {expanded && (
               <dl className="league-detail">
@@ -127,6 +151,9 @@ function LeagueWorkspace({ initialLeague }) {
   const [notice, setNotice] = useState('');
   const [viewError, setViewError] = useState('');
   const [expired, setExpired] = useState(false);
+  const [pendingDelete, setPendingDelete] = useState(null);
+  const [pendingWrites, setPendingWrites] = useState(0);
+  const sectionHeading = useRef(null);
   const teams = [...league.teams].sort(teamOrder);
   const players = [...league.players].sort(playerOrder);
   const games = [...league.games].sort(gameOrder);
@@ -141,6 +168,7 @@ function LeagueWorkspace({ initialLeague }) {
   }
 
   async function create(fields) {
+    setPendingWrites(count => count + 1);
     try {
       const entry = await createLeagueEntry(collection, fields);
       setLeague(current => ({ ...current, [collection]: [...current[collection], entry] }));
@@ -148,10 +176,13 @@ function LeagueWorkspace({ initialLeague }) {
     } catch (error) {
       if (error.status === 401) setExpired(true);
       throw error;
+    } finally {
+      setPendingWrites(count => count - 1);
     }
   }
 
   async function saveScore(id, fields) {
+    setPendingWrites(count => count + 1);
     try {
       const scores = await saveLeagueScore(id, fields);
       setLeague(current => ({
@@ -163,7 +194,35 @@ function LeagueWorkspace({ initialLeague }) {
     } catch (error) {
       if (error.status === 401) setExpired(true);
       throw error;
+    } finally {
+      setPendingWrites(count => count - 1);
     }
+  }
+
+  async function remove() {
+    const { id, name } = pendingDelete;
+    try {
+      await deleteLeagueEntry(collection, id);
+    } catch (error) {
+      if (error.status === 401) {
+        setExpired(true);
+        return;
+      }
+      throw error;
+    }
+
+    setLeague(current => collection === 'teams' ? {
+      teams: current.teams.filter(team => team.teamId !== id),
+      players: current.players.filter(player => player.teamId !== id),
+      games: current.games.filter(game => game.homeTeamId !== id && game.awayTeamId !== id),
+    } : {
+      ...current,
+      players: current.players.filter(player => player.playerId !== id),
+    });
+    setSelectedId(current => current === id ? null : current);
+    setPendingDelete(null);
+    setNotice(`${name} deleted.`);
+    requestAnimationFrame(() => sectionHeading.current?.focus());
   }
 
   async function inspect(id) {
@@ -192,7 +251,7 @@ function LeagueWorkspace({ initialLeague }) {
     <>
       <div className="league-tabs" role="group" aria-label="My League sections">
         {sections.map(item => (
-          <button key={item.key} type="button" onClick={() => switchSection(item)} aria-pressed={collection === item.key}>
+          <button key={item.key} type="button" disabled={pendingWrites > 0} onClick={() => switchSection(item)} aria-pressed={collection === item.key}>
             {item.label} <span>{league[item.key].length}</span>
           </button>
         ))}
@@ -202,12 +261,12 @@ function LeagueWorkspace({ initialLeague }) {
       <div className="league-workspace">
         <section aria-labelledby="league-section-title">
           <div className="league-list-heading">
-            <h2 id="league-section-title">{section.label}</h2>
+            <h2 id="league-section-title" ref={sectionHeading} tabIndex={-1}>{section.label}</h2>
             {collection !== 'games' && <span>Most viewed first</span>}
           </div>
           {viewError && <p className="error-message" role="alert">{viewError}</p>}
-          {collection === 'teams' && <TeamList teams={teams} players={players} selectedId={selectedId} onInspect={inspect} />}
-          {collection === 'players' && <PlayerList players={players} teamNames={teamNames} selectedId={selectedId} onInspect={inspect} />}
+          {collection === 'teams' && <TeamList teams={teams} players={players} selectedId={selectedId} onInspect={inspect} onDelete={setPendingDelete} saving={pendingWrites > 0} />}
+          {collection === 'players' && <PlayerList players={players} teamNames={teamNames} selectedId={selectedId} onInspect={inspect} onDelete={setPendingDelete} saving={pendingWrites > 0} />}
           {collection === 'games' && <GameList games={games} teamNames={teamNames} selectedId={selectedId} onSelect={setSelectedId} onSave={saveScore} />}
         </section>
 
@@ -227,6 +286,14 @@ function LeagueWorkspace({ initialLeague }) {
           )}
         </div>
       </div>
+      {pendingDelete && (
+        <LeagueDeleteDialog
+          entry={pendingDelete}
+          kind={section.singular.toLowerCase()}
+          onDelete={remove}
+          onCancel={() => setPendingDelete(null)}
+        />
+      )}
     </>
   );
 }
